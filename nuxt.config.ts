@@ -2,22 +2,22 @@
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
 export default defineNuxtConfig({
-  compatibilityDate: "2025-07-15",
+  ssr: false,
+  compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
 
-  future: {
-    compatibilityVersion: 4,
-  },
-
+  // --- MÓDULOS ---
   modules: [
     "@pinia/nuxt",
     (_options, nuxt) => {
       nuxt.hooks.hook("vite:extendConfig", (config) => {
+        config.plugins = config.plugins || [];
         config.plugins.push(vuetify({ autoImport: true }));
       });
     },
   ],
 
+  // --- CONFIGURACIÓN DE VITE PARA VUETIFY ---
   vite: {
     vue: {
       template: {
@@ -26,6 +26,7 @@ export default defineNuxtConfig({
     },
   },
 
+  // --- BUILD ---
   build: {
     transpile: ["vuetify"],
   },
