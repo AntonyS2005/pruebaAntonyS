@@ -8,6 +8,7 @@ const productoStore = useProductoStore()
 const marcaStore = useMarcaStore()
 
 onMounted(async () => {
+    // Cargamos todo al inicio
     await Promise.all([
         productoStore.fetchProductos(),
         marcaStore.fetchMarcas()
@@ -19,13 +20,12 @@ const obtenerNombreMarca = (id: number) => {
     return marca ? marca.nombre : 'Marca no encontrada'
 }
 
-
+// Lógica de Búsqueda
 const terminoBusqueda = ref('')
 
-const recargar = async () => {
-    await productoStore.fetchProductos()
+const ejecutarBusqueda = async () => {
+    await productoStore.buscarProductos(terminoBusqueda.value)
 }
-
 
 const headers = [
     { title: 'ID', key: 'idProducto', align: 'start' as const },
@@ -36,7 +36,6 @@ const headers = [
     { title: 'Estado', key: 'activo' },
     { title: 'Acciones', key: 'actions', sortable: false, align: 'end' as const },
 ]
-
 
 const mostrarDialogoForm = ref(false)
 const mostrarDialogoEliminar = ref(false)
@@ -99,8 +98,16 @@ const confirmarEliminar = async () => {
         </v-row>
 
         <v-card elevation="2">
+            <v-card-title>
+                <v-text-field v-model="terminoBusqueda" append-inner-icon="mdi-magnify"
+                    label="Buscar por ID de Producto (Presiona Enter)" single-line hide-details variant="outlined"
+                    density="compact" @click:append-inner="ejecutarBusqueda"
+                    @keydown.enter="ejecutarBusqueda"></v-text-field>
+            </v-card-title>
+
             <v-data-table :headers="headers" :items="productoStore.productos" :loading="productoStore.loading"
                 class="elevation-1">
+
                 <template v-slot:item.idMarca="{ value }">
                     <v-chip color="purple" variant="tonal" size="small">
                         {{ obtenerNombreMarca(value) }}
@@ -123,8 +130,10 @@ const confirmarEliminar = async () => {
                 </template>
 
                 <template v-slot:no-data>
-                    <v-alert class="mt-4" type="info">No hay productos registrados.</v-alert>
-                    <v-btn color="primary" variant="text" @click="recargar">Recargar</v-btn>
+                    <v-alert class="mt-4" type="info">
+                        No se encontraron resultados (Busca por ID o deja vacío para ver todo)
+                    </v-alert>
+                    <v-btn color="primary" variant="text" @click="productoStore.fetchProductos">Recargar Todo</v-btn>
                 </template>
             </v-data-table>
         </v-card>
