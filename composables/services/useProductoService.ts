@@ -15,7 +15,7 @@ interface ApiResponseSingle<T> {
 }
 
 export const useProductoService = () => {
-  const BASE_URL = "https://localhost:7197";
+  const BASE_URL = "https://localhost:7146";
 
   // 1. Obtener Todos
   const obtenerTodos = async (): Promise<Producto[]> => {

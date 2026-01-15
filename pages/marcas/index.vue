@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useMarcaStore } from '~/stores/marca'
 import type { Marca } from '~/types/marca'
 import MarcaDialog from '~/components/marcas/MarcaDialog.vue'
 
-// --- 1. Configuración y Store ---
 const marcaStore = useMarcaStore()
 const terminoBusqueda = ref('')
 const mostrarDialogoForm = ref(false)
 const mostrarDialogoEliminar = ref(false)
 const itemSeleccionado = ref<Marca | null>(null)
 
-// --- 2. Carga Inicial ---
+const marcasActivas = computed(() => {
+    return marcaStore.marcas.filter(m => m.activo === 1)
+})
+
 onMounted(async () => {
     try {
         await marcaStore.fetchMarcas()
@@ -20,7 +22,6 @@ onMounted(async () => {
     }
 })
 
-// --- 3. Headers (con 'any' para evitar líos de TypeScript) ---
 const headers: any[] = [
     { title: 'ID', key: 'idMarca', align: 'start' },
     { title: 'Nombre', key: 'nombre', align: 'start' },
@@ -29,7 +30,6 @@ const headers: any[] = [
     { title: '', key: 'actions', sortable: false, align: 'end' },
 ]
 
-// --- 4. Funciones Lógicas ---
 const ejecutarBusqueda = async () => {
     await marcaStore.buscarMarcas(terminoBusqueda.value)
 }
@@ -125,7 +125,7 @@ const confirmarEliminar = async () => {
                 </v-tooltip>
             </v-toolbar>
 
-            <v-data-table :headers="headers" :items="marcaStore.marcas" :loading="marcaStore.loading"
+            <v-data-table :headers="headers" :items="marcasActivas" :loading="marcaStore.loading"
                 class="bg-transparent table-hover-effect" hover>
                 <template v-slot:item.nombre="{ item }">
                     <span class="text-body-1 font-weight-medium text-white">
@@ -160,7 +160,7 @@ const confirmarEliminar = async () => {
                 <template v-slot:no-data>
                     <div class="pa-8 text-center">
                         <v-icon icon="mdi-tag-off" size="40" color="grey-darken-2" class="mb-3"></v-icon>
-                        <p class="text-grey">No se encontraron marcas.</p>
+                        <p class="text-grey">No se encontraron marcas activas.</p>
                         <v-btn color="purple-accent-2" variant="text" size="small" class="mt-2"
                             @click="marcaStore.fetchMarcas">
                             Recargar
@@ -208,12 +208,10 @@ const confirmarEliminar = async () => {
 </template>
 
 <style scoped>
-/* --- ESTILOS COMPARTIDOS (Mismos que Producto) --- */
 .bg-deep-slate {
     background-color: #0F172A;
 }
 
-/* Glassmorphism Panel */
 .glass-panel {
     background: rgba(30, 41, 59, 0.4) !important;
     backdrop-filter: blur(10px);
@@ -222,10 +220,8 @@ const confirmarEliminar = async () => {
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
 }
 
-/* Botón Neón (Variante Morada para Marcas) */
 .btn-neon {
     box-shadow: 0 0 10px rgba(216, 180, 254, 0.3);
-    /* Morado suave */
     transition: all 0.3s ease;
     text-transform: none;
     letter-spacing: 0.5px;
@@ -237,14 +233,12 @@ const confirmarEliminar = async () => {
     transform: translateY(-1px);
 }
 
-/* Input Personalizado */
 .custom-field :deep(.v-field__outline__start),
 .custom-field :deep(.v-field__outline__end),
 .custom-field :deep(.v-field__outline__notch) {
     border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Tabla: Hover y Colores */
 .table-hover-effect :deep(tbody tr:hover) {
     background-color: rgba(255, 255, 255, 0.03) !important;
 }
@@ -264,7 +258,6 @@ const confirmarEliminar = async () => {
 
 .glow-icon-container {
     background: rgba(192, 132, 252, 0.1);
-    /* Morado */
     padding: 10px;
     border-radius: 12px;
     border: 1px solid rgba(192, 132, 252, 0.2);
@@ -273,8 +266,6 @@ const confirmarEliminar = async () => {
 .letter-spacing-1 {
     letter-spacing: 1px;
 }
-
-/* --- ESTILOS ESPECÍFICOS DEL MODAL DE ELIMINAR --- */
 
 .glass-dialog {
     background: #1e293b !important;

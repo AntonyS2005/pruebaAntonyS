@@ -14,7 +14,7 @@ interface ApiResponseSingle<T> {
 }
 
 export const useMarcaService = () => {
-  const BASE_URL = "https://localhost:7197";
+  const BASE_URL = "https://localhost:7146";
 
   const obtenerTodas = async (): Promise<Marca[]> => {
     try {
@@ -65,7 +65,7 @@ export const useMarcaService = () => {
 
   return {
     obtenerTodas,
-    buscarPorId, 
+    buscarPorId,
     crear,
     actualizar,
     eliminar,
