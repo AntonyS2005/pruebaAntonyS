@@ -1,5 +1,6 @@
 import type { Marca } from "~/types/marca";
 import { ENDPOINTS } from "~/utils/apiEndpoints";
+import { useAuthStore } from "~/stores/auth";
 
 interface ApiResponseList<T> {
   status: number;
@@ -15,11 +16,18 @@ interface ApiResponseSingle<T> {
 
 export const useMarcaService = () => {
   const BASE_URL = "https://localhost:7146";
+  const authStore = useAuthStore();
+
+  const getHeaders = () => ({
+    Authorization: `Bearer ${authStore.token}`,
+    "Content-Type": "application/json",
+  });
 
   const obtenerTodas = async (): Promise<Marca[]> => {
     try {
       const response = await $fetch<ApiResponseList<Marca>>(
-        BASE_URL + ENDPOINTS.MARCA.BUSCAR
+        BASE_URL + ENDPOINTS.MARCA.BUSCAR,
+        { headers: getHeaders() }
       );
       return response.datos || [];
     } catch (error) {
@@ -31,7 +39,8 @@ export const useMarcaService = () => {
   const buscarPorId = async (id: number): Promise<Marca[]> => {
     try {
       const response = await $fetch<ApiResponseSingle<Marca>>(
-        BASE_URL + ENDPOINTS.MARCA.BUSCAR_ID(id)
+        BASE_URL + ENDPOINTS.MARCA.BUSCAR_ID(id),
+        { headers: getHeaders() }
       );
 
       if (response && response.datos) {
@@ -48,6 +57,7 @@ export const useMarcaService = () => {
     await $fetch(BASE_URL + ENDPOINTS.MARCA.GUARDAR, {
       method: "POST",
       body: marca,
+      headers: getHeaders(),
     });
   };
 
@@ -55,6 +65,7 @@ export const useMarcaService = () => {
     await $fetch(BASE_URL + ENDPOINTS.MARCA.MODIFICAR, {
       method: "PUT",
       body: marca,
+      headers: getHeaders(),
     });
   };
 
