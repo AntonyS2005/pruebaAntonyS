@@ -13,4 +13,8 @@ export const ENDPOINTS = {
     GUARDAR: `${API_VERSION}/Producto/Guardar`,
     MODIFICAR: `${API_VERSION}/Producto/Modificar`,
   },
+  USUARIO: {
+    REGISTRO: `${API_VERSION}/Usuario/Registro`,
+    LOGIN: `${API_VERSION}/Usuario/Login`,
+  },
 };
